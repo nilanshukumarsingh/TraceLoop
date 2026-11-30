@@ -1,0 +1,107 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: traceloop-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-traceloop}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-traceloop_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-traceloop}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-traceloop}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: traceloop-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.20.2
+    container_name: traceloop-mlflow
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow_data:/mlflow
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri sqlite:///mlflow/mlflow.db
+      --default-artifact-root /mlflow/artifacts
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: traceloop-api
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-traceloop}:${POSTGRES_PASSWORD:-traceloop_dev}@postgres:5432/${POSTGRES_DB:-traceloop}
+      SYNC_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-traceloop}:${POSTGRES_PASSWORD:-traceloop_dev}@postgres:5432/${POSTGRES_DB:-traceloop}
+      REDIS_URL: redis://redis:6379/0
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-traceloop_dev_secret}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+      LLM_MODEL: ${LLM_MODEL:-claude-sonnet-4-5}
+      DEMO_SERVICE_URL: http://demo-service:8080
+      ML_ARTIFACTS_DIR: /app/ml_artifacts
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./ml_artifacts:/app/ml_artifacts
+      - ./data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mlflow:
+        condition: service_healthy
+
+  demo-service:
+    build:
+      context: .
+      dockerfile: packages/target-demo-service/Dockerfile
+    container_name: traceloop-demo-service
+    environment:
+      TRACELOOP_API_URL: http://api:8000
+      PORT: 8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      - api
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: traceloop-web
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      INTERNAL_API_URL: http://api:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
+  mlflow_data:

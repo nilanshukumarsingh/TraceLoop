@@ -1,0 +1,16 @@
+node_modules/
+.next/
+dist/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+ml_artifacts/
+mlruns/
+mlflow.db
+traceloop.db
+data/raw/
+data/processed/
+*.egg-info/
+.DS_Store

@@ -1,0 +1,431 @@
+[
+  {
+    "scenario_id": "SCEN-01",
+    "title": "Null-Safe Auth Token Parser Regression",
+    "category": "code_regression",
+    "service": "target-demo-service",
+    "pr_number": 101,
+    "pr_title": "refactor(auth): simplify JWT bearer extraction",
+    "branch": "feat/jwt-refactor",
+    "author": "alex.chen",
+    "commit_sha": "a1b2c3d4e5f60101",
+    "files": [
+      {
+        "path": "src/auth/tokenParser.ts",
+        "la": 42,
+        "ld": 18,
+        "patch": "@@ -14,7 +14,7 @@ export function extractBearerToken(header?: string): string {\n-  if (!header || !header.startsWith('Bearer ')) return '';\n-  return header.slice(7).trim();\n+  const [, token] = header!.split(' ');\n+  return token.trim();\n }"
+      }
+    ],
+    "dependency_diffs": [],
+    "error_endpoint": "/api/scenarios/trigger/SCEN-01",
+    "error_signature": "TypeError: Cannot read properties of undefined (reading 'split') at extractBearerToken",
+    "stack_frame_file": "src/auth/tokenParser.ts",
+    "stack_frame_symbol": "extractBearerToken"
+  },
+  {
+    "scenario_id": "SCEN-02",
+    "title": "Sneaky Minor Bump Breaking Date Serializer",
+    "category": "dependency_minor_break",
+    "service": "target-demo-service",
+    "pr_number": 102,
+    "pr_title": "chore(deps): bump chrono-serialize from 2.4.1 to 2.5.0",
+    "branch": "deps/chrono-2.5.0",
+    "author": "dependabot[bot]",
+    "commit_sha": "a1b2c3d4e5f60102",
+    "files": [
+      {
+        "path": "package.json",
+        "la": 1,
+        "ld": 1,
+        "patch": "@@ -12,1 +12,1 @@\n-    \"chrono-serialize\": \"^2.4.1\"\n+    \"chrono-serialize\": \"^2.5.0\""
+      },
+      {
+        "path": "package-lock.json",
+        "la": 6,
+        "ld": 6,
+        "patch": "@@ -220,3 +220,3 @@\n-      \"version\": \"2.4.1\"\n+      \"version\": \"2.5.0\""
+      }
+    ],
+    "dependency_diffs": [
+      {
+        "package": "chrono-serialize",
+        "old_version": "2.4.1",
+        "new_version": "2.5.0",
+        "semver_bump_type": "minor",
+        "manifest": "package.json",
+        "release_note_excerpt": "2.5.0: Changed default ISO formatter to throw RangeError on naive timestamps without timezone offset."
+      }
+    ],
+    "error_endpoint": "/api/scenarios/trigger/SCEN-02",
+    "error_signature": "RangeError: Naive timestamp rejected by chrono-serialize@2.5.0",
+    "stack_frame_file": "src/billing/invoiceFormatter.ts",
+    "stack_frame_symbol": "formatInvoiceDate"
+  },
+  {
+    "scenario_id": "SCEN-03",
+    "title": "Division by Zero in Discount Calculator",
+    "category": "code_regression",
+    "service": "target-demo-service",
+    "pr_number": 103,
+    "pr_title": "feat(checkout): dynamic tier proration ratio",
+    "branch": "feat/tier-proration",
+    "author": "maya.patel",
+    "commit_sha": "a1b2c3d4e5f60103",
+    "files": [
+      {
+        "path": "src/pricing/discountEngine.ts",
+        "la": 28,
+        "ld": 9,
+        "patch": "@@ -31,2 +31,3 @@ export function computeProrationRatio(usedDays: number, totalDays: number): number {\n-  return totalDays > 0 ? usedDays / totalDays : 0;\n+  return usedDays / totalDays;\n }"
+      }
+    ],
+    "dependency_diffs": [],
+    "error_endpoint": "/api/scenarios/trigger/SCEN-03",
+    "error_signature": "RangeError: Invalid proration ratio Infinity in computeProrationRatio",
+    "stack_frame_file": "src/pricing/discountEngine.ts",
+    "stack_frame_symbol": "computeProrationRatio"
+  },
+  {
+    "scenario_id": "SCEN-04",
+    "title": "Patch Bump Connection Pool Timeout Change",
+    "category": "dependency_patch_break",
+    "service": "target-demo-service",
+    "pr_number": 104,
+    "pr_title": "fix(deps): update pg-pool-lite to 1.8.3",
+    "branch": "deps/pg-pool-1.8.3",
+    "author": "renovate[bot]",
+    "commit_sha": "a1b2c3d4e5f60104",
+    "files": [
+      {
+        "path": "package.json",
+        "la": 1,
+        "ld": 1,
+        "patch": "@@ -18,1 +18,1 @@\n-    \"pg-pool-lite\": \"1.8.2\"\n+    \"pg-pool-lite\": \"1.8.3\""
+      }
+    ],
+    "dependency_diffs": [
+      {
+        "package": "pg-pool-lite",
+        "old_version": "1.8.2",
+        "new_version": "1.8.3",
+        "semver_bump_type": "patch",
+        "manifest": "package.json",
+        "release_note_excerpt": "1.8.3: Reduced default acquireTimeoutMs from 10000ms to 50ms to fail fast under load."
+      }
+    ],
+    "error_endpoint": "/api/scenarios/trigger/SCEN-04",
+    "error_signature": "PoolAcquireTimeoutError: pg-pool-lite@1.8.3 exceeded 50ms acquireTimeoutMs",
+    "stack_frame_file": "src/db/connectionPool.ts",
+    "stack_frame_symbol": "acquireReadReplica"
+  },
+  {
+    "scenario_id": "SCEN-05",
+    "title": "Unbounded Recursion in Graph Cycle Resolver",
+    "category": "code_regression",
+    "service": "target-demo-service",
+    "pr_number": 105,
+    "pr_title": "perf(graph): remove visited set allocation in hot path",
+    "branch": "perf/graph-hotpath",
+    "author": "liam.okafor",
+    "commit_sha": "a1b2c3d4e5f60105",
+    "files": [
+      {
+        "path": "src/graph/dependencyWalker.ts",
+        "la": 15,
+        "ld": 24,
+        "patch": "@@ -45,5 +45,2 @@ export function walkDependencies(node: GraphNode): string[] {\n-  const visited = new Set<string>();\n-  if (visited.has(node.id)) return [];\n-  visited.add(node.id);\n   return [node.id, ...node.children.flatMap(walkDependencies)];\n }"
+      }
+    ],
+    "dependency_diffs": [],
+    "error_endpoint": "/api/scenarios/trigger/SCEN-05",
+    "error_signature": "RangeError: Maximum call stack size exceeded at walkDependencies",
+    "stack_frame_file": "src/graph/dependencyWalker.ts",
+    "stack_frame_symbol": "walkDependencies"
+  },
+  {
+    "scenario_id": "SCEN-06",
+    "title": "Strict JSON Schema Validator Minor Upgrade",
+    "category": "dependency_minor_break",
+    "service": "target-demo-service",
+    "pr_number": 106,
+    "pr_title": "chore(deps): upgrade fast-schema-check to 4.2.0",
+    "branch": "deps/fast-schema-4.2.0",
+    "author": "dependabot[bot]",
+    "commit_sha": "a1b2c3d4e5f60106",
+    "files": [
+      {
+        "path": "package.json",
+        "la": 1,
+        "ld": 1,
+        "patch": "@@ -22,1 +22,1 @@\n-    \"fast-schema-check\": \"^4.1.0\"\n+    \"fast-schema-check\": \"^4.2.0\""
+      }
+    ],
+    "dependency_diffs": [
+      {
+        "package": "fast-schema-check",
+        "old_version": "4.1.0",
+        "new_version": "4.2.0",
+        "semver_bump_type": "minor",
+        "manifest": "package.json",
+        "release_note_excerpt": "4.2.0: additionalProperties now defaults to false on all object schemas."
+      }
+    ],
+    "error_endpoint": "/api/scenarios/trigger/SCEN-06",
+    "error_signature": "SchemaValidationError: Unknown property trace_id rejected by fast-schema-check@4.2.0",
+    "stack_frame_file": "src/middleware/payloadValidator.ts",
+    "stack_frame_symbol": "validateWebhookBody"
+  },
+  {
+    "scenario_id": "SCEN-07",
+    "title": "Async Race in Cache Invalidation",
+    "category": "code_regression",
+    "service": "target-demo-service",
+    "pr_number": 107,
+    "pr_title": "perf(cache): fire-and-forget Redis cache eviction",
+    "branch": "perf/async-evict",
+    "author": "alex.chen",
+    "commit_sha": "a1b2c3d4e5f60107",
+    "files": [
+      {
+        "path": "src/cache/sessionStore.ts",
+        "la": 11,
+        "ld": 7,
+        "patch": "@@ -20,2 +20,2 @@ export async function rotateSessionKey(userId: string) {\n-  await cache.del(userId);\n+  cache.del(userId); // non-blocking\n }"
+      }
+    ],
+    "dependency_diffs": [],
+    "error_endpoint": "/api/scenarios/trigger/SCEN-07",
+    "error_signature": "StaleSessionError: rotated key mismatch in rotateSessionKey",
+    "stack_frame_file": "src/cache/sessionStore.ts",
+    "stack_frame_symbol": "rotateSessionKey"
+  },
+  {
+    "scenario_id": "SCEN-08",
+    "title": "Buffer Encoding Change in Crypto Helper",
+    "category": "code_regression",
+    "service": "target-demo-service",
+    "pr_number": 108,
+    "pr_title": "refactor(crypto): switch HMAC digest to base64url",
+    "branch": "refactor/hmac-b64url",
+    "author": "sofia.martinez",
+    "commit_sha": "a1b2c3d4e5f60108",
+    "files": [
+      {
+        "path": "src/security/hmacVerifier.ts",
+        "la": 8,
+        "ld": 4,
+        "patch": "@@ -9,1 +9,1 @@ export function computeSignature(payload: string, secret: string): string {\n-  return crypto.createHmac('sha256', secret).update(payload).digest('hex');\n+  return crypto.createHmac('sha256', secret).update(payload).digest('base64url');\n }"
+      }
+    ],
+    "dependency_diffs": [],
+    "error_endpoint": "/api/scenarios/trigger/SCEN-08",
+    "error_signature": "SignatureMismatchError: invalid hex digest length in computeSignature",
+    "stack_frame_file": "src/security/hmacVerifier.ts",
+    "stack_frame_symbol": "computeSignature"
+  },
+  {
+    "scenario_id": "SCEN-09",
+    "title": "Major Semver Upgrade Breaking HTTP Retry API",
+    "category": "dependency_major_break",
+    "service": "target-demo-service",
+    "pr_number": 109,
+    "pr_title": "chore(deps): upgrade resilient-fetch from 3.9.0 to 4.0.0",
+    "branch": "deps/resilient-fetch-4",
+    "author": "renovate[bot]",
+    "commit_sha": "a1b2c3d4e5f60109",
+    "files": [
+      {
+        "path": "package.json",
+        "la": 1,
+        "ld": 1,
+        "patch": "@@ -15,1 +15,1 @@\n-    \"resilient-fetch\": \"^3.9.0\"\n+    \"resilient-fetch\": \"^4.0.0\""
+      }
+    ],
+    "dependency_diffs": [
+      {
+        "package": "resilient-fetch",
+        "old_version": "3.9.0",
+        "new_version": "4.0.0",
+        "semver_bump_type": "major",
+        "manifest": "package.json",
+        "release_note_excerpt": "4.0.0 BREAKING: renamed retryCount option to maxRetries; throws TypeError if retryCount is passed."
+      }
+    ],
+    "error_endpoint": "/api/scenarios/trigger/SCEN-09",
+    "error_signature": "TypeError: Unknown option retryCount in resilient-fetch@4.0.0",
+    "stack_frame_file": "src/clients/paymentGateway.ts",
+    "stack_frame_symbol": "chargeCustomer"
+  },
+  {
+    "scenario_id": "SCEN-10",
+    "title": "Off-by-One Pagination Slice in Ledger API",
+    "category": "code_regression",
+    "service": "target-demo-service",
+    "pr_number": 110,
+    "pr_title": "fix(ledger): align cursor offset with 1-indexed pages",
+    "branch": "fix/ledger-cursor",
+    "author": "maya.patel",
+    "commit_sha": "a1b2c3d4e5f60110",
+    "files": [
+      {
+        "path": "src/ledger/paginator.ts",
+        "la": 14,
+        "ld": 10,
+        "patch": "@@ -17,1 +17,1 @@ export function slicePage<T>(items: T[], page: number, size: number): T[] {\n-  const start = Math.max(0, (page - 1) * size);\n+  const start = page * size;\n }"
+      }
+    ],
+    "dependency_diffs": [],
+    "error_endpoint": "/api/scenarios/trigger/SCEN-10",
+    "error_signature": "EmptyPageBoundsError: negative or out-of-range slice in slicePage",
+    "stack_frame_file": "src/ledger/paginator.ts",
+    "stack_frame_symbol": "slicePage"
+  },
+  {
+    "scenario_id": "SCEN-11",
+    "title": "Transitive YAML Parser Minor Bump Disabling Anchors",
+    "category": "dependency_minor_break",
+    "service": "target-demo-service",
+    "pr_number": 111,
+    "pr_title": "chore(deps): bump yaml-config-loader to 3.4.0",
+    "branch": "deps/yaml-loader-3.4.0",
+    "author": "dependabot[bot]",
+    "commit_sha": "a1b2c3d4e5f60111",
+    "files": [
+      {
+        "path": "package-lock.json",
+        "la": 12,
+        "ld": 12,
+        "patch": "@@ -512,2 +512,2 @@\n-      \"version\": \"3.3.2\"\n+      \"version\": \"3.4.0\""
+      }
+    ],
+    "dependency_diffs": [
+      {
+        "package": "yaml-config-loader",
+        "old_version": "3.3.2",
+        "new_version": "3.4.0",
+        "semver_bump_type": "minor",
+        "manifest": "package-lock.json",
+        "release_note_excerpt": "3.4.0: Disabled YAML merge keys and anchors by default for security hardening."
+      }
+    ],
+    "error_endpoint": "/api/scenarios/trigger/SCEN-11",
+    "error_signature": "YamlAnchorDisabledError: YAML anchors disallowed in yaml-config-loader@3.4.0",
+    "stack_frame_file": "src/config/featureFlags.ts",
+    "stack_frame_symbol": "loadFlagManifest"
+  },
+  {
+    "scenario_id": "SCEN-12",
+    "title": "Missing Await on Database Transaction Commit",
+    "category": "code_regression",
+    "service": "target-demo-service",
+    "pr_number": 112,
+    "pr_title": "refactor(orders): streamline order persistence",
+    "branch": "refactor/order-tx",
+    "author": "liam.okafor",
+    "commit_sha": "a1b2c3d4e5f60112",
+    "files": [
+      {
+        "path": "src/orders/orderRepository.ts",
+        "la": 19,
+        "ld": 22,
+        "patch": "@@ -62,2 +62,2 @@ export async function finalizeOrder(orderId: string) {\n-  await tx.commit();\n+  tx.commit();\n }"
+      }
+    ],
+    "dependency_diffs": [],
+    "error_endpoint": "/api/scenarios/trigger/SCEN-12",
+    "error_signature": "TransactionAbortedError: connection released before commit in finalizeOrder",
+    "stack_frame_file": "src/orders/orderRepository.ts",
+    "stack_frame_symbol": "finalizeOrder"
+  },
+  {
+    "scenario_id": "SCEN-13",
+    "title": "Patch Bump Breaking Regex Quantifier Limit",
+    "category": "dependency_patch_break",
+    "service": "target-demo-service",
+    "pr_number": 113,
+    "pr_title": "fix(deps): bump safe-slugify from 1.2.4 to 1.2.5",
+    "branch": "deps/safe-slugify-1.2.5",
+    "author": "renovate[bot]",
+    "commit_sha": "a1b2c3d4e5f60113",
+    "files": [
+      {
+        "path": "package.json",
+        "la": 1,
+        "ld": 1,
+        "patch": "@@ -31,1 +31,1 @@\n-    \"safe-slugify\": \"1.2.4\"\n+    \"safe-slugify\": \"1.2.5\""
+      }
+    ],
+    "dependency_diffs": [
+      {
+        "package": "safe-slugify",
+        "old_version": "1.2.4",
+        "new_version": "1.2.5",
+        "semver_bump_type": "patch",
+        "manifest": "package.json",
+        "release_note_excerpt": "1.2.5: Throw InputTooLongError when slug input exceeds 64 chars to mitigate ReDoS."
+      }
+    ],
+    "error_endpoint": "/api/scenarios/trigger/SCEN-13",
+    "error_signature": "InputTooLongError: slug exceeded 64 chars in safe-slugify@1.2.5",
+    "stack_frame_file": "src/catalog/slugGenerator.ts",
+    "stack_frame_symbol": "buildProductSlug"
+  },
+  {
+    "scenario_id": "SCEN-14",
+    "title": "Environment Variable Coercion Bug in Rate Limiter",
+    "category": "code_regression",
+    "service": "target-demo-service",
+    "pr_number": 114,
+    "pr_title": "feat(ratelimit): configurable burst window via env",
+    "branch": "feat/burst-env",
+    "author": "sofia.martinez",
+    "commit_sha": "a1b2c3d4e5f60114",
+    "files": [
+      {
+        "path": "src/middleware/rateLimiter.ts",
+        "la": 16,
+        "ld": 4,
+        "patch": "@@ -11,1 +11,1 @@ export function getBurstLimit(): number {\n-  return Number(process.env.BURST_LIMIT ?? 100);\n+  return parseInt(process.env.BURST_LIMIT!, 10);\n }"
+      }
+    ],
+    "dependency_diffs": [],
+    "error_endpoint": "/api/scenarios/trigger/SCEN-14",
+    "error_signature": "ConfigNaNError: BURST_LIMIT evaluated to NaN in getBurstLimit",
+    "stack_frame_file": "src/middleware/rateLimiter.ts",
+    "stack_frame_symbol": "getBurstLimit"
+  },
+  {
+    "scenario_id": "SCEN-15",
+    "title": "Minor Bump Removing CommonJS Default Export",
+    "category": "dependency_minor_break",
+    "service": "target-demo-service",
+    "pr_number": 115,
+    "pr_title": "chore(deps): bump metrics-emitter from 5.1.0 to 5.2.0",
+    "branch": "deps/metrics-emitter-5.2.0",
+    "author": "dependabot[bot]",
+    "commit_sha": "a1b2c3d4e5f60115",
+    "files": [
+      {
+        "path": "package.json",
+        "la": 1,
+        "ld": 1,
+        "patch": "@@ -28,1 +28,1 @@\n-    \"metrics-emitter\": \"^5.1.0\"\n+    \"metrics-emitter\": \"^5.2.0\""
+      }
+    ],
+    "dependency_diffs": [
+      {
+        "package": "metrics-emitter",
+        "old_version": "5.1.0",
+        "new_version": "5.2.0",
+        "semver_bump_type": "minor",
+        "manifest": "package.json",
+        "release_note_excerpt": "5.2.0: Migrated to pure ESM named exports; removed default export."
+      }
+    ],
+    "error_endpoint": "/api/scenarios/trigger/SCEN-15",
+    "error_signature": "TypeError: metricsEmitter.emit is not a function in metrics-emitter@5.2.0",
+    "stack_frame_file": "src/telemetry/reporter.ts",
+    "stack_frame_symbol": "recordLatency"
+  }
+]

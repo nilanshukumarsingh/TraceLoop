@@ -1,0 +1,13 @@
+{
+  "name": "@traceloop/sdk",
+  "version": "0.1.0",
+  "description": "Lightweight (<5KB) runtime error-ingestion SDK for TraceLoop",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  }
+}
